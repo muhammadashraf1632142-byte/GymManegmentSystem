@@ -20,6 +20,13 @@ namespace GymProject.Repositories.Classes
         public async Task<Plan> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await _context.Plans.FindAsync([id], ct);
+
         }
-    }
+
+        public async Task<int> UpdateAsync(Plan plan, CancellationToken ct = default)
+        {
+            _context.Plans.Update(plan);
+            return await _context.SaveChangesAsync(ct);
+        }
+     }
 }
