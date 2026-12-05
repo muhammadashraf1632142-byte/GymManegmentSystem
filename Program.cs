@@ -1,3 +1,8 @@
+using GymProject.Context;
+using GymProject.Repositories.Classes;
+using GymProject.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymProject
 {
     public class Program
@@ -8,7 +13,14 @@ namespace GymProject
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
-
+            //data base connection
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+            //register the repository (dependency injection)
+            builder.Services.AddScoped<IplanRepositories, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
