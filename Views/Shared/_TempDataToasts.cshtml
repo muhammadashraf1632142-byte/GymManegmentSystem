@@ -1,0 +1,18 @@
+<div class="toasts" aria-live="polite">
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="toast-r">
+            <i class="bi bi-check-circle"></i>
+            <span>@successMessage</span>
+            <button type="button" aria-label="Dismiss">&times;</button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="toast-r error">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>@errorMessage</span>
+            <button type="button" aria-label="Dismiss">&times;</button>
+        </div>
+    }
+</div>

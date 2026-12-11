@@ -1,6 +1,8 @@
 using GymProject.Context;
 using GymProject.Repositories.Classes;
 using GymProject.Repositories.Interfaces;
+using GymProject.Services.Classes;
+using GymProject.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymProject
@@ -21,6 +23,9 @@ namespace GymProject
             //register the repository (dependency injection)
             builder.Services.AddScoped<IplanRepositories, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
