@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 
 namespace GymProject.Repositories.Classes
 {
+<<<<<<< HEAD
     public class MembershipRepository : IMembershipRepository
     {
         private readonly GymDbContext _context;
@@ -17,5 +18,33 @@ namespace GymProject.Repositories.Classes
         {
             return await _context.Memberships.AnyAsync(expression, ct);
         }
+=======
+    public class MembershipRepository :  GenericRepository<Memberships> , IMembershipRepository
+    {
+        private readonly GymDbContext dbContext;
+
+        public MembershipRepository(GymDbContext dbContext): base(dbContext)
+        {
+            this.dbContext = dbContext;
+        }
+
+        public async Task<IEnumerable<Memberships>> GetAllMembershipsWithMembersAndPlanAsync(Expression<Func<Memberships, bool>>? exp, CancellationToken ct = default)
+        {
+            return exp is null ?
+                await dbContext.Memberships.Include(m => m.Member).Include(p => p.Plan).ToListAsync(ct)
+                :                                                                      //filtration
+                await dbContext.Memberships.Include(m => m.Member).Include(p => p.Plan).Where(exp).ToListAsync(ct);
+                
+        }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+           return await dbContext.Memberships.Where(m => m.Id == memberId && m.EndDate > now).MaxAsync(m => m.EndDate , ct);
+        }
+        //public async Task<bool> AnyAsync(Expression<Func<Memberships, bool>> expression, CancellationToken ct = default)
+        //{
+        //    return await dbContext.Memberships.AnyAsync(expression, ct);
+        //}
+>>>>>>> friend/Gym05
     }
 }

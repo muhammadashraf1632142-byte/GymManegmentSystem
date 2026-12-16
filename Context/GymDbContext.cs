@@ -6,8 +6,14 @@ namespace GymProject.Context
 {
     public class GymDbContext : DbContext
     {
+<<<<<<< HEAD
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
+=======
+        public GymDbContext(DbContextOptions<GymDbContext> Options): base(Options)
+        {
+            
+>>>>>>> friend/Gym05
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

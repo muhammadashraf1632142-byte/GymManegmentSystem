@@ -1,20 +1,30 @@
 using GymProject.Context;
+<<<<<<< HEAD
+=======
+using GymProject.DataSeeding;
+using GymProject.Profiles;
+>>>>>>> friend/Gym05
 using GymProject.Repositories.Classes;
 using GymProject.Repositories.Interfaces;
 using GymProject.Services.Classes;
 using GymProject.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+<<<<<<< HEAD
+=======
+using System.Threading.Tasks;
+>>>>>>> friend/Gym05
 
 namespace GymProject
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+<<<<<<< HEAD
             //data base connection
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
@@ -26,7 +36,36 @@ namespace GymProject
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+=======
+
+            // Add the DbContext To The Application Container
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            }); 
+
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>(); //Add the PlanRepository To The Application Container
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>(); //Add the MembershipRepository To The Application Container
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddAutoMapper( o =>
+            {
+                o.AddProfile(new MappingProfile());
+            });
+
+
+            builder.Services.AddScoped<IPlanServices, PlanService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+            builder.Services.AddScoped<ITrainerServices, TrainerServices>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+>>>>>>> friend/Gym05
             var app = builder.Build();
+
+            await app.MigrateAndSeed();
+
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
