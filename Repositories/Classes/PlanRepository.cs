@@ -17,7 +17,7 @@ namespace GymProject.Repositories.Classes
         {
             return await _context.Plans.AsNoTracking().ToListAsync(ct);
         }
-        public async Task<Plan> GetByIdAsync(int id, CancellationToken ct = default)
+        public async Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await _context.Plans.FindAsync([id], ct);
 

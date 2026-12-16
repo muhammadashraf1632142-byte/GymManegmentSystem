@@ -1,93 +1,69 @@
-﻿using GymProject.Context;
-using GymProject.Entites;
-using GymProject.Repositories.Classes;
-using GymProject.Repositories.Interfaces;
-using GymProject.ViewModels;
+﻿using GymProject.Services.Interfaces;
 using GymProject.ViewModels.Plan;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace GymProject.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IplanRepositories planRepo;
-        private readonly IMembershipRepository membershipRepo;
-        public PlanController(IplanRepositories planRepo, IMembershipRepository membershipRepo)
+        private readonly IPlanService _planService;
+
+        public PlanController(IPlanService planService)
         {
-            this.planRepo = planRepo;
-            this.membershipRepo = membershipRepo;
+            _planService = planService;
         }
-        public async Task<IActionResult> Index()
+
+        public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            var plans = await planRepo.GetAllAsync();
-            var planViewModels = plans.Select(p => new PlanViewModel
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                DurationDays = p.DurationDays,
-                IsActive = p.IsActive
-            }).ToList();
-            return View(planViewModels);
+            return View(await _planService.GetAllAsync(ct));
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
         {
-            var plan = await planRepo.GetByIdAsync(id, ct);
-            if (plan == null || !plan.IsActive)
+            var plan = await _planService.GetForEditAsync(id, ct);
+            if (plan == null)
             {
-                return NotFound();
+                TempData["ErrorMessage"] = "This plan cannot be edited because it is missing, inactive, or has active memberships.";
+                return RedirectToAction(nameof(Index));
             }
 
-            var hasMembership = await membershipRepo.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-            if (hasMembership)
-            {
-                ModelState.AddModelError(string.Empty, "Cannot edit this plan because it has active memberships.");
-                return View(plan);
-            }
-            // Map the plan entity to the plan view model
-            EditPlanViewModel planViewModel = new EditPlanViewModel
-            {
-                 Name = plan.Name,
-                Description = plan.Description,
-                Price = plan.Price,
-                DurationDays = plan.DurationDays,
-             };
-            return View(planViewModel);
+            return View(plan);
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct = default)
         {
-           
-
-           var plandb = await planRepo.GetByIdAsync(id);
-            if (plandb == null || !plandb.IsActive)
+            if (!ModelState.IsValid)
             {
-             return RedirectToAction(nameof(Index));
-            }
-            var hasMembership = await membershipRepo.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-            if (hasMembership)
-            {
-                ModelState.AddModelError(string.Empty, "Cannot edit this plan because it has active memberships.");
                 return View(plan);
             }
-            plandb.Price = plan.Price;
-            plandb.DurationDays = plan.DurationDays;
-            plandb.Description= plan.Description;
-            plandb.UpdatedAt = DateTime.Now;
-            var result = await planRepo.UpdateAsync(plandb, ct);
-            if (result > 0)
+
+            if (!await _planService.UpdateAsync(id, plan, ct))
             {
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(string.Empty, "This plan cannot be updated because it is missing, inactive, has active memberships, or the save failed.");
+                return View(plan);
+            }
+
+            TempData["SuccessMessage"] = "Plan updated successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct = default)
+        {
+            if (await _planService.ToggleActivationAsync(id, ct))
+            {
+                TempData["SuccessMessage"] = "Plan status updated successfully.";
             }
             else
             {
-                ModelState.AddModelError(string.Empty, "Failed to update the plan.");
-                return View(plan);
+                TempData["ErrorMessage"] = "This plan could not be activated or deactivated because it is missing, has an active membership, or the save failed.";
             }
-         }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

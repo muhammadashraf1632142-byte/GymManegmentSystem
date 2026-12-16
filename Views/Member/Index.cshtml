@@ -1,0 +1,65 @@
+@model IReadOnlyList<MemberListViewModel>
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+<main class="content">
+    <partial name="_TempDataToasts" />
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Members</h1>
+            <p class="page-sub">Member directory</p>
+        </div>
+        <span class="count-pill">@Model.Count members</span>
+    </div>
+
+    <section class="card-r">
+        <div class="toolbar">
+            <label class="search">
+                <i class="bi bi-search"></i>
+                <input type="search" placeholder="Search by name or phone" aria-label="Search members by name or phone" data-search="#members-list" />
+            </label>
+        </div>
+
+        @if (Model.Count > 0)
+        {
+            <div class="table-wrap">
+                <table class="table-r">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Gender</th>
+                            <th class="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="members-list">
+                        @foreach (var member in Model)
+                        {
+                            <tr data-search-item>
+                                <td><a class="person-name" asp-controller="Member" asp-action="Details" asp-route-id="@member.Id">@member.Name</a></td>
+                                <td>@member.Email</td>
+                                <td>@member.Phone</td>
+                                <td>@member.Gender</td>
+                                <td class="actions">
+                                    <a class="btn-r btn-ghost-r btn-sm-r" asp-controller="Member" asp-action="Details" asp-route-id="@member.Id" aria-label="View @member.Name details"><i class="bi bi-eye"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty">
+                <div class="empty-icon"><i class="bi bi-people"></i></div>
+                <h3>No members found</h3>
+                <p>The member list is empty.</p>
+            </div>
+        }
+    </section>
+</main>
